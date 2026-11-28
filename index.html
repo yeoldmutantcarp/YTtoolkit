@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="src/favicon.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="src/favicon.png">
+<title>YT Toolkit Pro — 18 Advanced YouTube Tools + Downloader</title>
+<style>
+  /* ============ RESET & TOKENS ============ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #09090e;
+    --surface: #12121b;
+    --surface-2: #181824;
+    --surface-3: #20202e;
+    --border: rgba(255,255,255,.075);
+    --border-strong: rgba(255,255,255,.14);
+    --text: #f1f1f7;
+    --text-2: #c8c8d4;
+    --muted: #7f7f93;
+    --accent: #ff2d55;
+    --accent-2: #8b5cf6;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #38bdf8;
+    --radius: 16px;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(139,92,246,.12), transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(255,45,85,.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(255,45,85,.35); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a2a38; border-radius: 8px; border: 3px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a4c; }
+
+  /* ============ APP SHELL ============ */
+  .app { display: flex; height: 100vh; }
+
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px 16px;
+    border-right: 1px solid var(--border);
+    background: rgba(18,18,26,.72);
+    backdrop-filter: blur(20px);
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 24px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #ff7a3d);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 24px rgba(255,45,85,.28);
+    font-size: 15px; flex-shrink: 0;
+  }
+  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .brand-name span { color: var(--accent); }
+  .brand-sub { font-size: 9px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-group-label { font-size: 9px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); padding: 14px 10px 6px; font-weight: 700; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 10px 13px;
+    border-radius: 12px; border: 1px solid transparent;
+    background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 600; text-align: left;
+    transition: .18s;
+  }
+  .nav-btn:hover { color: var(--text); background: rgba(255,255,255,.035); }
+  .nav-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(255,45,85,.16), rgba(139,92,246,.12));
+    border-color: rgba(255,45,85,.25);
+  }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-icon svg { width: 100%; height: 100%; }
+
+  .recent { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+  .recent-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px 10px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted);
+  }
+  .recent-item {
+    display: flex; gap: 9px; align-items: center;
+    width: 100%; padding: 7px; border-radius: 10px;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text); text-align: left; transition: .15s;
+  }
+  .recent-item:hover { background: rgba(255,255,255,.04); border-color: var(--border); }
+  .recent-item img { width: 54px; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #000; }
+  .recent-item div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .recent-item strong { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-item span { font-size: 9.5px; color: var(--muted); }
+
+  .sidebar-foot {
+    margin-top: 14px; padding: 12px 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 9.5px; color: var(--muted); line-height: 1.5;
+  }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 26px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9,9,14,.55);
+    backdrop-filter: blur(18px);
+    flex-shrink: 0;
+  }
+  .url-bar { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 920px; position: relative; }
+  .url-icon { position: absolute; left: 14px; font-size: 11px; color: var(--accent); pointer-events: none; }
+  .url-bar .input { padding-left: 35px; height: 44px; }
+  .url-bar .btn { height: 44px; }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-left: auto; flex-shrink: 0;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); transition: .2s; }
+  .status[data-type="loading"]::before { background: var(--amber); animation: pulse 1s infinite; }
+  .status[data-type="success"]::before { background: var(--green); }
+  .status[data-type="error"]::before { background: var(--red); }
+
+  .view-container { flex: 1; overflow-y: auto; padding: 28px; scroll-behavior: smooth; }
+
+  /* ============ VIEWS ============ */
+  .view { display: none; animation: fadeUp .3s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .hidden { display: none !important; }
+
+  .view-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 22px;
+  }
+  .view-head h2 { font-size: 22px; letter-spacing: -.03em; line-height: 1.2; }
+  .view-head p { color: var(--muted); font-size: 13px; margin-top: 4px; max-width: 680px; line-height: 1.5; }
+
+  /* ============ COMPONENTS ============ */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card h3 { font-size: 14px; letter-spacing: -.01em; margin-bottom: 12px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .input {
+    width: 100%;
+    background: #0e0e15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    outline: none;
+    transition: .2s;
+  }
+  .input::placeholder { color: #55556a; }
+  .input:focus {
+    border-color: rgba(255,45,85,.55);
+    box-shadow: 0 0 0 3px rgba(255,45,85,.12);
+  }
+  textarea.input { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600; font-size: 12.5px;
+    transition: .18s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #232332; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), #ff5e3a);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 8px 24px rgba(255,45,85,.25);
+  }
+  .btn.primary:hover { box-shadow: 0 10px 30px rgba(255,45,85,.35); }
+  .btn.ghost { background: transparent; }
+  .btn.small { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
+  .btn.loading::after {
+    content: ''; width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite; margin-left: 2px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .icon-btn {
+    display: grid; place-items: center;
+    width: 28px; height: 28px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted);
+    font-size: 12px; transition: .15s; flex-shrink: 0;
+  }
+  .icon-btn:hover { color: var(--text); background: var(--surface-3); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    vertical-align: middle;
+  }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,.3); background: rgba(34,197,94,.08); }
+  .pill.warn { color: #fcd34d; border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.08); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,.3); background: rgba(239,68,68,.08); }
+
+  .code-block { background: #08080d; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .code-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 14px;
+    background: rgba(255,255,255,.03);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; font-weight: 600;
+  }
+  pre {
+    margin: 0; padding: 14px;
+    overflow: auto;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.2px; line-height: 1.65; color: #c9c9d6;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  .hint { color: var(--muted); font-size: 11.5px; line-height: 1.55; margin-top: 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 11px; }
+
+  /* ============ OVERVIEW ============ */
+  .hero-card { display: grid; grid-template-columns: minmax(280px, 440px) 1fr; gap: 24px; align-items: start; margin-bottom: 18px; }
+  .hero-thumb {
+    position: relative; aspect-ratio: 16/9;
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--border); background: #0b0b10;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-thumb .badge {
+    position: absolute; bottom: 12px; right: 12px;
+    background: rgba(0,0,0,.68); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.15);
+    padding: 4px 8px; border-radius: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  }
+  .eyebrow { font-size: 10px; letter-spacing: .16em; color: var(--accent); font-weight: 700; }
+  .hero-info h1 { font-size: clamp(20px, 3vw, 30px); line-height: 1.15; letter-spacing: -.03em; margin: 6px 0 8px; }
+  .channel { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .meta-item {
+    background: #0e0e15; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; min-width: 0;
+  }
+  .meta-item label { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+  .meta-item code { font-size: 11.5px; color: var(--text-2); word-break: break-all; }
+  .meta-value { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .meta-value code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .hero-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .stat-card span { display: block; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; font-weight: 700; }
+  .stat-card strong { font-size: 13.5px; }
+
+  /* ============ THUMBNAILS ============ */
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .thumb-card { padding: 0; overflow: hidden; }
+  .thumb-img-wrap { position: relative; aspect-ratio: 16/10; background: #0b0b10; }
+  .thumb-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-img-wrap img.thumb-missing { opacity: .18; filter: grayscale(1); }
+  .thumb-status {
+    position: absolute; left: 10px; bottom: 10px;
+    font-size: 9.5px; padding: 3px 7px; border-radius: 5px;
+    background: rgba(0,0,0,.72); color: #ddd; backdrop-filter: blur(6px);
+  }
+  .thumb-status.bad { color: #fca5a5; }
+  .thumb-body { padding: 12px; }
+  .thumb-title { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .thumb-title .dim { color: var(--muted); font-weight: 500; font-size: 10px; }
+  .thumb-actions { display: flex; gap: 7px; }
+
+  /* ============ EMBED ============ */
+  .embed-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; align-items: start; }
+  .iframe-wrap { position: relative; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
+  .iframe-wrap iframe { width: 100%; height: 100%; display: block; border: 0; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label, .card > label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+
+  .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .switch input { display: none; }
+  .switch .slider {
+    width: 40px; height: 22px; border-radius: 999px;
+    background: #2a2a38; position: relative; transition: .2s; flex-shrink: 0;
+  }
+  .switch .slider::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #8a8a9a; transition: .2s;
+  }
+  .switch input:checked + .slider { background: rgba(255,45,85,.35); }
+  .switch input:checked + .slider::after { transform: translateX(18px); background: var(--accent); }
+  .switch .label-text { font-size: 12px; color: var(--text); font-weight: 500; }
+
+  /* ============ TIMESTAMP ============ */
+  .input-row { display: flex; gap: 10px; }
+  .input-row .input { flex: 1; }
+  .quick-times { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
+  .link-row {
+    display: flex; align-items: center; gap: 10px;
+    background: #0e0e15; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .link-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); min-width: 82px; font-weight: 700; }
+  .link-row code { flex: 1; font-size: 11.5px; word-break: break-all; color: var(--text-2); }
+
+  /* ============ SEO ============ */
+  .seo-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+  .seo-layout .field { margin-bottom: 14px; }
+  .counter { font-size: 9.5px; color: var(--muted); margin-left: 6px; font-weight: 600; }
+  .counter.over { color: var(--red); }
+
+  /* ============ BATCH ============ */
+  .button-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .batch-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .batch-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px; background: #0e0e15;
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .batch-item img { width: 76px; aspect-ratio: 16/9; object-fit: cover; border-radius: 7px; flex-shrink: 0; background: #000; }
+  .batch-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .batch-info code { font-size: 12px; color: var(--accent); }
+  .batch-info span { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ============ DOWNLOADER ============ */
+  .download-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .mode-tabs { display: inline-flex; background: #0e0e15; border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+  .mode-tab {
+    padding: 8px 18px; border-radius: 9px; border: none;
+    background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; transition: .18s;
+  }
+  .mode-tab.active { background: linear-gradient(135deg, var(--accent), #ff5e3a); color: #fff; box-shadow: 0 4px 14px rgba(255,45,85,.25); }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  .select {
+    width: 100%;
+    background: #0e0e15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    outline: none;
+    cursor: pointer;
+  }
+  .select:focus { border-color: rgba(255,45,85,.55); box-shadow: 0 0 0 3px rgba(255,45,85,.12); }
+
+  .download-status {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 12px;
+    background: #0e0e15; border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); margin-top: 14px;
+    line-height: 1.45;
+  }
+  .download-status.ok { border-color: rgba(34,197,94,.35); color: #86efac; background: rgba(34,197,94,.06); }
+  .download-status.err { border-color: rgba(239,68,68,.35); color: #fca5a5; background: rgba(239,68,68,.06); }
+  .download-status .spinner {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.2); border-top-color: var(--accent);
+    animation: spin .7s linear infinite; flex-shrink: 0;
+  }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state {
+    text-align: center; padding: 70px 24px;
+    border: 1px dashed var(--border-strong); border-radius: 20px;
+    background: radial-gradient(600px 240px at 50% 0%, rgba(255,45,85,.06), transparent 70%);
+  }
+  .empty-icon {
+    width: 64px; height: 64px; margin: 0 auto 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,45,85,.16), rgba(139,92,246,.14));
+    border: 1px solid rgba(255,45,85,.2);
+    display: grid; place-items: center;
+  }
+  .empty-icon svg { width: 30px; height: 30px; color: var(--accent); }
+  .empty-state h3 { font-size: 18px; margin-bottom: 8px; }
+  .empty-state p { color: var(--muted); font-size: 13px; max-width: 520px; margin: 0 auto 20px; line-height: 1.6; }
+  .empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ============ TOAST ============ */
+  #toastContainer {
+    position: fixed; right: 22px; bottom: 22px; z-index: 999;
+    display: flex; flex-direction: column; gap: 10px;
+    max-width: min(390px, calc(100vw - 44px));
+  }
+  .toast {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: rgba(24,24,36,.96);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    backdrop-filter: blur(16px);
+    opacity: 0; transform: translateY(10px);
+    transition: .25s;
+    font-size: 12.5px; line-height: 1.45;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-left-color: var(--green); }
+  .toast.error { border-left-color: var(--red); }
+  .toast.warn { border-left-color: var(--amber); }
+  .toast.info { border-left-color: var(--blue); }
+  .toast-icon { flex-shrink: 0; font-weight: 800; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1100px) {
+    .hero-card { grid-template-columns: 1fr; }
+    .embed-layout, .seo-layout, .download-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { flex-direction: column; height: auto; min-height: 100vh; }
+    .sidebar {
+      width: 100%; height: auto; flex-direction: row; align-items: center;
+      padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--border);
+      overflow-x: auto; overflow-y: visible;
+    }
+    .brand { padding: 0 14px 0 0; }
+    .brand-sub { display: none; }
+    .nav { flex-direction: row; gap: 4px; flex-wrap: nowrap; }
+    .nav-group-label { display: none; }
+    .nav-btn { width: auto; padding: 9px 12px; white-space: nowrap; }
+    .nav-btn span:not(.nav-icon) { display: none; }
+    .nav-icon { width: 20px; height: 20px; }
+    .recent, .sidebar-foot { display: none; }
+    .topbar { flex-wrap: wrap; padding: 12px 16px; }
+    .url-bar { max-width: none; flex-basis: 100%; }
+    .status { margin-left: 0; }
+    .view-container { overflow: visible; padding: 16px; }
+    .main { overflow: visible; }
+    .hero-actions .btn { flex: 1; }
+    .input-row { flex-direction: column; }
+    .link-row { flex-wrap: wrap; }
+    .link-row code { flex-basis: 100%; order: 2; }
+    .link-row .btn { order: 3; margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">▶</div>
+      <div>
+        <div class="brand-name">YT Toolkit <span>PRO</span></div>
+        <div class="brand-sub">18 Tools + Downloader</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Tool navigation">
+      <div class="nav-group-label">Core</div>
+      <button class="nav-btn active" data-view="overview">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+        <span>Video Intelligence</span>
+      </button>
+      <button class="nav-btn" data-view="download">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        <span>Downloader</span>
+      </button>
+      <button class="nav-btn" data-view="thumbnails">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+        <span>Thumbnail Studio</span>
+      </button>
+      <button class="nav-btn" data-view="embed">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+        <span>Embed Builder</span>
+      </button>
+      <button class="nav-btn" data-view="timestamp">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span>Timestamp Links</span>
+      </button>
+      <button class="nav-btn" data-view="seo">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg></span>
+        <span>SEO Tags</span>
+      </button>
+
+      <div class="nav-group-label">More Tools</div>
+      <button class="nav-btn" data-view="batch">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
+        <span>Batch Extractor</span>
+      </button>
+      <button class="nav-btn" data-view="transcript">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <span>Transcript Helper</span>
+      </button>
+      <button class="nav-btn" data-view="chapters">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+        <span>Chapter Builder</span>
+      </button>
+      <button class="nav-btn" data-view="hashtags">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>
+        <span>Hashtag Generator</span>
+      </button>
+      <button class="nav-btn" data-view="channel">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></span>
+        <span>Channel &amp; Playlist ID</span>
+      </button>
+      <button class="nav-btn" data-view="urlclean">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <span>URL Cleaner</span>
+      </button>
+      <button class="nav-btn" data-view="idconvert">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><path d="m9 4 3 3-3 3"/><path d="m15 20-3-3 3-3"/></svg></span>
+        <span>ID Converter</span>
+      </button>
+      <button class="nav-btn" data-view="thumbtest">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8"/><path d="M12 18v4"/><path d="m9 9 6 4-6 4V9Z"/></svg></span>
+        <span>Thumbnail A/B Tester</span>
+      </button>
+      <button class="nav-btn" data-view="metafull">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg></span>
+        <span>Full Metadata JSON</span>
+      </button>
+      <button class="nav-btn" data-view="embedplaylist">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg></span>
+        <span>Playlist Embed</span>
+      </button>
+      <button class="nav-btn" data-view="bulkthumbs">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></span>
+        <span>Bulk Thumbnail URLs</span>
+      </button>
+    </nav>
+
+    <div class="recent">
+      <div class="recent-head">
+        <span>Recent Videos</span>
+        <button class="icon-btn" id="clearHistory" title="Clear history">✕</button>
+      </div>
+      <div id="recentList"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      Downloader routes through a configurable Cobalt API. Thumbnail &amp; metadata tools run locally. Respect YouTube’s Terms of Service.
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="topbar">
+      <div class="url-bar">
+        <span class="url-icon">▶</span>
+        <input id="videoUrl" class="input" placeholder="Paste a YouTube URL, Shorts link, or video ID…" autocomplete="off" spellcheck="false">
+        <button class="btn primary" id="loadBtn">Analyze</button>
+        <button class="btn ghost" id="pasteBtn" title="Paste from clipboard">Paste</button>
+      </div>
+      <div class="status" id="status" data-type="idle">Ready</div>
+    </header>
+
+    <div class="view-container">
+
+      <!-- ============ OVERVIEW ============ -->
+      <section class="view active" id="view-overview">
+        <div class="view-head">
+          <div>
+            <h2>Video Intelligence</h2>
+            <p>Metadata, quick embed code, and one-click actions for the loaded video.</p>
+          </div>
+          <span class="pill" id="metaSource">Idle</span>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8.6a3 3 0 0 0-2.1-2.1C18.2 6 12 6 12 6s-6.2 0-7.9.5A3 3 0 0 0 2 8.6 31 31 0 0 0 1.5 12 31 31 0 0 0 2 15.4a3 3 0 0 0 2.1 2.1C5.8 18 12 18 12 18s6.2 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-3.4 31 31 0 0 0-.5-3.4Z"/><path d="m10 15 5-3-5-3v6Z"/></svg>
+          </div>
+          <h3>Analyze a YouTube video</h3>
+          <p>Paste any YouTube URL or 11-character video ID above. The toolkit will unlock 18 tools including metadata, thumbnails, embed builder, downloader, transcript helper, chapter builder, SEO tags, and more.</p>
+          <div class="empty-actions">
+            <button class="btn primary" id="sampleBtn">Load Example Video</button>
+            <button class="btn ghost" id="focusInputBtn">Focus Input</button>
+          </div>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="hero-card">
+            <div class="hero-thumb">
+              <img id="heroThumb" src="" alt="">
+              <span class="badge" id="heroBadge">HD</span>
+            </div>
+            <div class="hero-info">
+              <span class="eyebrow">CURRENT VIDEO</span>
+              <h1 id="metaTitle">—</h1>
+              <p class="channel" id="metaChannel">—</p>
+              <div class="meta-grid">
+                <div class="meta-item">
+                  <label>Video ID</label>
+                  <div class="meta-value"><code id="metaId">—</code><button class="icon-btn" id="copyVideoId" title="Copy ID">⧉</button></div>
+                </div>
+                <div class="meta-item">
+                  <label>Watch URL</label>
+                  <div class="meta-value"><code id="metaUrl" class="truncate">—</code><button class="icon-btn" id="copyWatchUrl" title="Copy URL">⧉</button></div>
+                </div>
+                <div class="meta-item">
+                  <label>Channel</label>
+                  <code id="metaAuthor">—</code>
+                </div>
+                <div class="meta-item">
+                  <label>Metadata Source</label>
+                  <code id="metaProvider">—</code>
+                </div>
+              </div>
+              <div class="hero-actions">
+                <button class="btn primary" id="openYouTube">Open on YouTube</button>
+                <button class="btn" id="downloadHeroThumb">Download Thumbnail</button>
+                <button class="btn ghost" id="goDownload">Go to Downloader</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card"><span>Metadata</span><strong id="statMeta">—</strong></div>
+            <div class="stat-card"><span>Thumbnails</span><strong>5 sizes</strong></div>
+            <div class="stat-card"><span>Embed Builder</span><strong>8 parameters</strong></div>
+            <div class="stat-card"><span>SEO Output</span><strong>OG + Twitter + JSON-LD</strong></div>
+            <div class="stat-card"><span>Downloader</span><strong>Video / Audio + Resolution</strong></div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-head">
+              <span>Quick Embed HTML</span>
+              <button class="btn small" id="copyOverviewEmbed">Copy</button>
+            </div>
+            <pre id="overviewEmbed"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DOWNLOADER ============ -->
+      <section class="view" id="view-download">
+        <div class="view-head">
+          <div>
+            <h2>Downloader</h2>
+            <p>Download the loaded video or audio. Choose mode, resolution, and format. Uses a configurable Cobalt API instance.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to enable the downloader.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="download-layout">
+            <div class="card">
+              <h3>Download Options</h3>
+
+              <!-- Cobalt Instance Configuration -->
+              <div class="field" style="margin-bottom:14px">
+                <label for="cobaltInstance">Cobalt API Instance</label>
+                <div style="display:flex;gap:8px">
+                  <input class="input" id="cobaltInstance" style="flex:1" placeholder="https://your-cobalt-instance.example.com" value="https://cobalt-api.kwiatekmiki.com">
+                  <button class="btn small" id="testCobalt" title="Test connection">Test</button>
+                </div>
+                <p class="hint" style="margin-top:4px">If this instance is down or blocked, get a working one from <a href="https://cobalt.directory/" target="_blank" rel="noopener" style="color:var(--accent)">cobalt.directory</a> or self-host.</p>
+              </div>
+
+              <label class="switch" style="margin-bottom:14px">
+                <input type="checkbox" id="useCorsProxy">
+                <span class="slider"></span>
+                <span class="label-text">Use CORS proxy (if direct request is blocked)</span>
+              </label>
+
+              <div class="mode-tabs" role="tablist">
+                <button class="mode-tab active" data-mode="video">Video</button>
+                <button class="mode-tab" data-mode="audio">Audio</button>
+              </div>
+
+              <div class="mode-panel active" id="mode-video">
+                <div class="field" style="margin-bottom:14px">
+                  <label for="videoQuality">Resolution</label>
+                  <select class="select" id="videoQuality">
+                    <option value="max">Max / Best available</option>
+                    <option value="2160">2160p (4K)</option>
+                    <option value="1440">1440p (2K)</option>
+                    <option value="1080" selected>1080p (Full HD)</option>
+                    <option value="720">720p (HD)</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                    <option value="144">144p</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="videoCodec">Codec</label>
+                  <select class="select" id="videoCodec">
+                    <option value="h264" selected>H.264 (most compatible)</option>
+                    <option value="vp9">VP9</option>
+                    <option value="av1">AV1</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mode-panel" id="mode-audio">
+                <div class="field">
+                  <label for="audioFormat">Audio Format</label>
+                  <select class="select" id="audioFormat">
+                    <option value="mp3" selected>MP3</option>
+                    <option value="best">Best (native)</option>
+                    <option value="ogg">OGG</option>
+                    <option value="wav">WAV</option>
+                    <option value="opus">Opus</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="button-row" style="margin-top:18px">
+                <button class="btn primary" id="startDownload" style="flex:1">Prepare Download</button>
+              </div>
+
+              <div class="download-status" id="downloadStatus">
+                <span>Choose your options and click “Prepare Download”. If the file does not start automatically, a download link will appear.</span>
+              </div>
+
+              <div id="downloadPicker" class="hidden" style="margin-top:14px">
+                <h3 style="font-size:12px;margin-bottom:10px">Multiple qualities available — choose one:</h3>
+                <div id="pickerList" class="batch-list"></div>
+              </div>
+
+              <p class="hint">Cobalt may return a direct file, a stream URL, or a list of picker items. Availability and maximum resolution depend on YouTube and the Cobalt instance.</p>
+            </div>
+
+            <div class="card">
+              <h3>Video Summary</h3>
+              <div class="meta-grid" style="grid-template-columns:1fr">
+                <div class="meta-item">
+                  <label>Title</label>
+                  <code id="dlTitle">—</code>
+                </div>
+                <div class="meta-item">
+                  <label>Video ID</label>
+                  <code id="dlId">—</code>
+                </div>
+                <div class="meta-item">
+                  <label>Channel</label>
+                  <code id="dlChannel">—</code>
+                </div>
+              </div>
+              <div class="code-block" style="margin-top:14px">
+                <div class="code-head">
+                  <span>Current Download Request</span>
+                  <button class="btn small" id="copyDlRequest">Copy JSON</button>
+                </div>
+                <pre id="dlRequestPreview">—</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ THUMBNAILS ============ -->
+      <section class="view" id="view-thumbnails">
+        <div class="view-head">
+          <div>
+            <h2>Thumbnail Studio</h2>
+            <p>Preview and download every available thumbnail resolution, from 120×90 up to 1280×720.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to unlock all five thumbnail resolutions.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="thumb-grid" id="thumbGrid"></div>
+          <p class="hint">YouTube may return a 120×90 placeholder when a resolution is unavailable. If a direct download is blocked by cross-origin policy, the image will open in a new tab so you can save it manually.</p>
+        </div>
+      </section>
+
+      <!-- ============ EMBED BUILDER ============ -->
+      <section class="view" id="view-embed">
+        <div class="view-head">
+          <div>
+            <h2>Embed Builder</h2>
+            <p>Customize player parameters and copy a production-ready iframe embed or URL.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to build a custom embed.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="embed-layout">
+            <div class="card">
+              <h3>Player Parameters</h3>
+              <div id="embedControls">
+                <div class="form-grid">
+                  <label class="switch"><input type="checkbox" id="embedAutoplay"><span class="slider"></span><span class="label-text">Autoplay</span></label>
+                  <label class="switch"><input type="checkbox" id="embedMute"><span class="slider"></span><span class="label-text">Mute</span></label>
+                  <label class="switch"><input type="checkbox" id="embedLoop"><span class="slider"></span><span class="label-text">Loop</span></label>
+                  <label class="switch"><input type="checkbox" id="embedControlsOn" checked><span class="slider"></span><span class="label-text">Show Controls</span></label>
+                  <label class="switch"><input type="checkbox" id="embedRel"><span class="slider"></span><span class="label-text">Related Videos</span></label>
+                  <label class="switch"><input type="checkbox" id="embedPlaysinline" checked><span class="slider"></span><span class="label-text">Plays Inline</span></label>
+                  <label class="switch"><input type="checkbox" id="embedCC"><span class="slider"></span><span class="label-text">Captions</span></label>
+                </div>
+                <div class="form-grid" style="margin-top:14px">
+                  <div class="field">
+                    <label for="embedStart">Start (seconds)</label>
+                    <input class="input" type="number" id="embedStart" min="0" step="1" value="0">
+                  </div>
+                  <div class="field">
+                    <label for="embedEnd">End (seconds)</label>
+                    <input class="input" type="number" id="embedEnd" min="0" step="1" value="0">
+                  </div>
+                </div>
+              </div>
+
+              <div class="code-block" style="margin-top:18px">
+                <div class="code-head">
+                  <span>iframe Embed Code</span>
+                  <button class="btn small" id="copyEmbedCode">Copy</button>
+                </div>
+                <pre id="embedCode"></pre>
+              </div>
+
+              <div class="code-block" style="margin-top:12px">
+                <div class="code-head">
+                  <span>Embed URL</span>
+                  <button class="btn small" id="copyEmbedUrl">Copy</button>
+                </div>
+                <pre id="embedUrl"></pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Live Preview</h3>
+              <div class="iframe-wrap">
+                <iframe id="embedPreview" title="YouTube embed preview" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+              <p class="hint">The preview updates as you change parameters. Loop requires the <code>playlist</code> parameter, which the builder adds automatically. Autoplay may be blocked by your browser until you interact with the page.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TIMESTAMP ============ -->
+      <section class="view" id="view-timestamp">
+        <div class="view-head">
+          <div>
+            <h2>Timestamp Links</h2>
+            <p>Create shareable links that start a video at an exact second.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to generate timestamp links.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="card">
+            <h3>Generate a Timestamp Link</h3>
+            <p class="hint" style="margin-top:0;margin-bottom:12px">Enter seconds (<code>90</code>) or a time (<code>1:30</code> or <code>0:01:30</code>).</p>
+            <div class="input-row">
+              <input class="input" id="timeInput" placeholder="e.g. 1:30 or 90">
+              <button class="btn primary" id="generateTimestamp">Generate</button>
+            </div>
+            <div class="quick-times" id="quickTimes">
+              <button class="btn small ghost" data-time="30">0:30</button>
+              <button class="btn small ghost" data-time="60">1:00</button>
+              <button class="btn small ghost" data-time="300">5:00</button>
+              <button class="btn small ghost" data-time="600">10:00</button>
+              <button class="btn small ghost" data-time="1800">30:00</button>
+            </div>
+            <div id="timestampResults" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SEO ============ -->
+      <section class="view" id="view-seo">
+        <div class="view-head">
+          <div>
+            <h2>SEO &amp; Social Tags</h2>
+            <p>Generate Open Graph, Twitter Card, and JSON-LD markup for the loaded video.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to generate SEO tags.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="seo-layout">
+            <div class="card">
+              <h3>SEO Fields</h3>
+              <div class="field">
+                <label for="seoTitle">Page Title <span class="counter" id="seoTitleCount">0/60</span></label>
+                <input class="input" id="seoTitle" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="seoDescription">Meta Description <span class="counter" id="seoDescCount">0/160</span></label>
+                <textarea class="input" id="seoDescription" rows="4"></textarea>
+              </div>
+              <div class="field">
+                <label for="seoUrl">Canonical URL</label>
+                <input class="input" id="seoUrl">
+              </div>
+              <div class="field">
+                <label for="seoImage">Social Image URL</label>
+                <input class="input" id="seoImage">
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="code-head">
+                <span>Generated Meta Tags + JSON-LD</span>
+                <button class="btn small" id="copySeoTags">Copy All</button>
+              </div>
+              <pre id="seoTags"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BATCH ============ -->
+      <section class="view" id="view-batch">
+        <div class="view-head">
+          <div>
+            <h2>Batch Extractor</h2>
+            <p>Paste multiple YouTube URLs or IDs, extract unique IDs, and export a CSV.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="batchInput">Paste multiple YouTube URLs or IDs</label>
+          <textarea class="input" id="batchInput" rows="6" placeholder="One per line, or separated by spaces…&#10;https://youtu.be/dQw4w9WgXcQ&#10;https://www.youtube.com/shorts/aBcDeFgHiJk"></textarea>
+          <div class="button-row">
+            <button class="btn primary" id="parseBatch">Extract IDs</button>
+            <button class="btn ghost" id="clearBatch">Clear</button>
+            <button class="btn" id="exportCsv">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card" id="batchResultsCard" style="margin-top:18px">
+          <div class="card-head">
+            <h3>Extracted IDs <span class="pill" id="batchCount">0</span></h3>
+            <button class="btn small" id="copyAllBatch">Copy All IDs</button>
+          </div>
+          <div id="batchList" class="batch-list">
+            <p class="muted small">Paste links above and click Extract IDs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TRANSCRIPT HELPER ============ -->
+      <section class="view" id="view-transcript">
+        <div class="view-head">
+          <div>
+            <h2>Transcript Helper</h2>
+            <p>YouTube blocks direct browser transcript fetching via CORS. Use these ready-made links and export helpers instead.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to unlock transcript helpers.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="card">
+            <h3>Transcript Links</h3>
+            <div id="transcriptLinks"></div>
+            <p class="hint">Because of YouTube’s CORS policy, the toolkit cannot fetch transcript text directly in the browser. The links above open YouTube’s transcript panel or a compatible service where you can copy the text manually.</p>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-head">
+              <h3>Paste Transcript to Extract Timestamps</h3>
+              <button class="btn small" id="parseTranscriptBtn">Parse</button>
+            </div>
+            <textarea class="input" id="transcriptPaste" rows="7" placeholder="Paste a YouTube transcript with timestamps, e.g.&#10;0:00 hello everyone&#10;0:12 today we..."></textarea>
+            <div class="code-block" style="margin-top:12px">
+              <div class="code-head"><span>Parsed Result</span><button class="btn small" id="copyTranscriptResult">Copy</button></div>
+              <pre id="transcriptResult">—</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CHAPTER BUILDER ============ -->
+      <section class="view" id="view-chapters">
+        <div class="view-head">
+          <div>
+            <h2>Chapter Builder</h2>
+            <p>Convert timestamped lines into a YouTube-compatible chapter list and pinned comment.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to build chapters.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="card">
+            <h3>Chapter Input</h3>
+            <textarea class="input" id="chapterInput" rows="7" placeholder="0:00 Introduction&#10;1:24 Getting started&#10;5:10 Advanced tips"></textarea>
+            <div class="button-row">
+              <button class="btn primary" id="buildChapters">Build Chapters</button>
+              <button class="btn ghost" id="clearChapters">Clear</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="code-block">
+              <div class="code-head"><span>YouTube Description Chapters</span><button class="btn small" id="copyChapters">Copy</button></div>
+              <pre id="chaptersOutput">—</pre>
+            </div>
+            <div class="code-block" style="margin-top:12px">
+              <div class="code-head"><span>Pinned Comment Version</span><button class="btn small" id="copyChaptersComment">Copy</button></div>
+              <pre id="chaptersComment">—</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HASHTAG GENERATOR ============ -->
+      <section class="view" id="view-hashtags">
+        <div class="view-head">
+          <div>
+            <h2>Hashtag Generator</h2>
+            <p>Generate relevant hashtag suggestions from the video title, channel, and keywords.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to generate hashtags.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="card">
+            <h3>Hashtag Options</h3>
+            <div class="field" style="margin-bottom:12px">
+              <label for="hashtagExtra">Extra keywords (optional)</label>
+              <input class="input" id="hashtagExtra" placeholder="e.g. tutorial, coding, beginners">
+            </div>
+            <button class="btn primary" id="generateHashtags">Generate Hashtags</button>
+            <div class="code-block" style="margin-top:14px">
+              <div class="code-head"><span>Hashtag Set</span><button class="btn small" id="copyHashtags">Copy</button></div>
+              <pre id="hashtagsOutput">—</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CHANNEL & PLAYLIST ID ============ -->
+      <section class="view" id="view-channel">
+        <div class="view-head">
+          <div>
+            <h2>Channel &amp; Playlist ID</h2>
+            <p>Extract channel handles, channel IDs, and playlist IDs from pasted links.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="channelInput">Paste a channel or playlist URL</label>
+          <textarea class="input" id="channelInput" rows="4" placeholder="https://www.youtube.com/@channelname&#10;https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx&#10;https://www.youtube.com/playlist?list=PLxxxxxxxx"></textarea>
+          <div class="button-row">
+            <button class="btn primary" id="extractChannel">Extract</button>
+            <button class="btn ghost" id="clearChannel">Clear</button>
+          </div>
+          <div class="code-block" style="margin-top:14px">
+            <div class="code-head"><span>Extracted Information</span><button class="btn small" id="copyChannelInfo">Copy</button></div>
+            <pre id="channelOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ URL CLEANER ============ -->
+      <section class="view" id="view-urlclean">
+        <div class="view-head">
+          <div>
+            <h2>URL Cleaner</h2>
+            <p>Remove tracking parameters, timestamps, and clutter from YouTube URLs.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="cleanInput">Paste URLs to clean (one per line)</label>
+          <textarea class="input" id="cleanInput" rows="5" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&feature=share"></textarea>
+          <div class="button-row">
+            <button class="btn primary" id="cleanUrls">Clean URLs</button>
+            <button class="btn ghost" id="clearClean">Clear</button>
+            <button class="btn" id="copyClean">Copy</button>
+          </div>
+          <div class="code-block" style="margin-top:14px">
+            <div class="code-head"><span>Cleaned URLs</span></div>
+            <pre id="cleanOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ID CONVERTER ============ -->
+      <section class="view" id="view-idconvert">
+        <div class="view-head">
+          <div>
+            <h2>ID Converter</h2>
+            <p>Convert a YouTube URL to its 11-character ID, or build every common URL format from an ID.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="convertInput">URL or 11-character ID</label>
+          <input class="input" id="convertInput" placeholder="dQw4w9WgXcQ or full YouTube URL">
+          <div class="button-row">
+            <button class="btn primary" id="convertId">Convert</button>
+            <button class="btn ghost" id="clearConvert">Clear</button>
+          </div>
+          <div class="code-block" style="margin-top:14px">
+            <div class="code-head"><span>Converted Formats</span><button class="btn small" id="copyConverted">Copy All</button></div>
+            <pre id="convertOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ THUMBNAIL A/B TESTER ============ -->
+      <section class="view" id="view-thumbtest">
+        <div class="view-head">
+          <div>
+            <h2>Thumbnail A/B Tester</h2>
+            <p>Compare up to three video thumbnails side by side.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="thumbTestInput">Enter 2–3 YouTube URLs or IDs (one per line)</label>
+          <textarea class="input" id="thumbTestInput" rows="4" placeholder="dQw4w9WgXcQ&#10;https://youtu.be/aBcDeFgHiJk"></textarea>
+          <div class="button-row">
+            <button class="btn primary" id="loadThumbTest">Compare</button>
+            <button class="btn ghost" id="clearThumbTest">Clear</button>
+          </div>
+        </div>
+
+        <div id="thumbTestGrid" class="thumb-grid" style="margin-top:18px"></div>
+      </section>
+
+      <!-- ============ FULL METADATA JSON ============ -->
+      <section class="view" id="view-metafull">
+        <div class="view-head">
+          <div>
+            <h2>Full Metadata JSON</h2>
+            <p>A complete JSON object with video ID, URL, embed data, thumbnail URLs, and timestamp.</p>
+          </div>
+        </div>
+
+        <div class="requires-video empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
+          </div>
+          <h3>No video loaded</h3>
+          <p>Analyze a YouTube video first to generate full metadata JSON.</p>
+        </div>
+
+        <div class="video-content hidden">
+          <div class="code-block">
+            <div class="code-head"><span>Full Metadata JSON</span><button class="btn small" id="copyFullMeta">Copy</button></div>
+            <pre id="fullMetaOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PLAYLIST EMBED ============ -->
+      <section class="view" id="view-embedplaylist">
+        <div class="view-head">
+          <div>
+            <h2>Playlist Embed</h2>
+            <p>Build an embed for a YouTube playlist ID.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="playlistIdInput">Playlist ID</label>
+          <input class="input" id="playlistIdInput" placeholder="PLxxxxxxxxxxxxxxxxxxxxxxxx">
+          <div class="button-row">
+            <button class="btn primary" id="buildPlaylistEmbed">Build Embed</button>
+            <button class="btn ghost" id="clearPlaylistEmbed">Clear</button>
+          </div>
+          <div class="code-block" style="margin-top:14px">
+            <div class="code-head"><span>Playlist Embed Code</span><button class="btn small" id="copyPlaylistEmbed">Copy</button></div>
+            <pre id="playlistEmbedOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BULK THUMBNAIL URLS ============ -->
+      <section class="view" id="view-bulkthumbs">
+        <div class="view-head">
+          <div>
+            <h2>Bulk Thumbnail URLs</h2>
+            <p>Paste multiple video IDs and get thumbnail URLs in several sizes.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label for="bulkThumbInput">Video IDs (one per line)</label>
+          <textarea class="input" id="bulkThumbInput" rows="5" placeholder="dQw4w9WgXcQ&#10;aBcDeFgHiJk"></textarea>
+          <div class="button-row">
+            <button class="btn primary" id="generateBulkThumbs">Generate URLs</button>
+            <button class="btn ghost" id="clearBulkThumbs">Clear</button>
+            <button class="btn" id="copyBulkThumbs">Copy All</button>
+          </div>
+          <div class="code-block" style="margin-top:14px">
+            <div class="code-head"><span>Thumbnail URLs</span></div>
+            <pre id="bulkThumbOutput">—</pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div id="toastContainer" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Tab title + favicon (index.html runs as body content, so head tags are ignored — set via JS) */
+  try {
+    document.title = 'YT Toolkit Pro — 18 Advanced YouTube Tools + Downloader';
+    const favHref = 'src/favicon.png';
+    document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
+    const fav = document.createElement('link');
+    fav.rel = 'icon';
+    fav.type = 'image/png';
+    fav.sizes = '512x512';
+    fav.href = favHref;
+    document.head.appendChild(fav);
+  } catch (_) {}
+
+  /* ============================================================
+     HELPERS
+  ============================================================ */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const RESOLUTIONS = [
+    { key: 'maxresdefault', label: 'Max Resolution', dims: '1280×720' },
+    { key: 'sddefault',     label: 'Standard',       dims: '640×480'  },
+    { key: 'hqdefault',     label: 'High Quality',   dims: '480×360'  },
+    { key: 'mqdefault',     label: 'Medium Quality', dims: '320×180'  },
+    { key: 'default',       label: 'Default',        dims: '120×90'   }
+  ];
+
+  const DEFAULT_COBALT = 'https://cobalt-api.kwiatekmiki.com';
+
+  const state = {
+    videoId: null,
+    videoUrl: '',
+    meta: null,
+    history: [],
+    batchIds: [],
+    timestamp: null,
+    downloadMode: 'video'
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function escAttr(str) { return escapeHtml(str); }
+
+  function isValidId(id) {
+    return typeof id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(id);
+  }
+
+  function extractVideoId(input) {
+    if (!input) return null;
+    const raw = String(input).trim();
+    if (isValidId(raw)) return raw;
+
+    let url = null;
+    try {
+      url = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+    } catch { /* fall through */ }
+
+    if (url) {
+      const host = url.hostname
+        .replace(/^www\./, '')
+        .replace(/^m\./, '')
+        .replace(/^music\./, '');
+
+      if (host === 'youtu.be') {
+        const id = url.pathname.split('/').filter(Boolean)[0];
+        if (isValidId(id)) return id;
+      }
+
+      if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+        const v = url.searchParams.get('v');
+        if (isValidId(v)) return v;
+
+        const parts = url.pathname.split('/').filter(Boolean);
+        if (parts.length >= 2 && ['embed', 'v', 'shorts', 'live', 'e'].includes(parts[0])) {
+          if (isValidId(parts[1])) return parts[1];
+        }
+        if (parts.length >= 2 && parts[0] === 'watch' && isValidId(parts[1])) {
+          return parts[1];
+        }
+      }
+    }
+
+    const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+    const match = raw.match(regex);
+    return match ? match[1] : null;
+  }
+
+  function fetchWithTimeout(url, options = {}, ms = 12000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+  }
+
+  function fallbackMeta() {
+    const id = state.videoId;
+    return {
+      isFallback: true,
+      title: 'YouTube Video ' + id,
+      author: 'Channel unavailable',
+      authorUrl: '',
+      thumbnail: 'https://img.youtube.com/vi/' + id + '/maxresdefault.jpg'
+    };
+  }
+
+  function buildSimpleEmbedHtml(id) {
+    const src = 'https://www.youtube.com/embed/' + id;
+    return '<iframe width="560" height="315" src="' + src + '" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  }
+
+  function parseTime(value) {
+    if (!value) return null;
+    const str = String(value).trim();
+    if (/^\d+$/.test(str)) return parseInt(str, 10);
+    const parts = str.split(':').map(Number);
+    if (parts.some(isNaN)) return null;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return null;
+  }
+
+  function formatTime(totalSeconds) {
+    const s = Math.max(0, Math.floor(totalSeconds));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  /* ============================================================
+     TOAST + STATUS
+  ============================================================ */
+  function toast(message, type = 'info') {
+    const icons = { success: '✓', error: '✕', warn: '!', info: 'i' };
+    const container = $('#toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML =
+      '<span class="toast-icon">' + (icons[type] || 'i') + '</span>' +
+      '<span>' + escapeHtml(message) + '</span>';
+    container.appendChild(el);
+
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 300);
+    }, 3800);
+  }
+
+  function setStatus(text, type = 'idle') {
+    const el = $('#status');
+    el.textContent = text;
+    el.dataset.type = type;
+  }
+
+  function setLoading(isLoading) {
+    const btn = $('#loadBtn');
+    btn.disabled = isLoading;
+    btn.classList.toggle('loading', isLoading);
+    $('#pasteBtn').disabled = isLoading;
+  }
+
+  /* ============================================================
+     CLIPBOARD + DOWNLOADS
+  ============================================================ */
+  async function copyText(text, label = 'Copied to clipboard') {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(label, 'success');
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(label, 'success');
+      } catch {
+        toast('Copy failed. Select the text manually.', 'error');
+      }
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  async function downloadImage(url, filename) {
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('Fetch failed');
+      const blob = await res.blob();
+      downloadBlob(blob, filename);
+      toast('Download started', 'success');
+    } catch {
+      window.open(url, '_blank', 'noopener');
+      toast('Opened image in a new tab — save it from there.', 'info');
+    }
+  }
+
+  /* ============================================================
+     HISTORY
+  ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem('yt-toolkit-history');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 10) : [];
+    } catch { return []; }
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem('yt-toolkit-history', JSON.stringify(state.history.slice(0, 10)));
+    } catch { /* storage unavailable */ }
+  }
+
+  function addToHistory(id, title) {
+    state.history = state.history.filter(item => item.id !== id);
+    state.history.unshift({ id, title: title || 'Video ' + id, ts: Date.now() });
+    state.history = state.history.slice(0, 10);
+    saveHistory();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = $('#recentList');
+    if (!state.history.length) {
+      list.innerHTML = '<p class="muted small" style="padding:0 8px">No recent videos yet.</p>';
+      return;
+    }
+    list.innerHTML = state.history.map(item =>
+      '<button class="recent-item" data-id="' + item.id + '" title="' + escAttr(item.title) + '">' +
+        '<img src="https://img.youtube.com/vi/' + item.id + '/mqdefault.jpg" alt="" loading="lazy">' +
+        '<div><strong>' + escapeHtml(item.title) + '</strong><span>' + item.id + '</span></div>' +
+      '</button>'
+    ).join('');
+  }
+
+  /* ============================================================
+     METADATA FETCH
+  ============================================================ */
+  function fetchNoembedJsonp(watchUrl, timeout = 8000) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'noembed_' + Math.random().toString(36).slice(2);
+      const script = document.createElement('script');
+      let timer = setTimeout(() => cleanup(new Error('JSONP timeout')), timeout);
+
+      function cleanup(err) {
+        clearTimeout(timer);
+        script.remove();
+        try { delete window[cbName]; } catch { window[cbName] = undefined; }
+        if (err) reject(err);
+      }
+
+      window[cbName] = function (data) {
+        cleanup();
+        resolve(data);
+      };
+
+      script.src = 'https://noembed.com/embed?url=' + encodeURIComponent(watchUrl) + '&callback=' + cbName;
+      script.onerror = () => cleanup(new Error('JSONP failed'));
+      document.body.appendChild(script);
+    });
+  }
+
+  async function fetchMetadata(id) {
+    const watchUrl = 'https://www.youtube.com/watch?v=' + id;
+
+    try {
+      const endpoint = 'https://www.youtube.com/oembed?url=' + encodeURIComponent(watchUrl) + '&format=json';
+      const res = await fetchWithTimeout(endpoint, {}, 8000);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.title || data.author_name)) {
+          return {
+            isFallback: false,
+            title: data.title || '',
+            author: data.author_name || '',
+            authorUrl: data.author_url || '',
+            thumbnail: data.thumbnail_url || 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg',
+            provider: 'YouTube oEmbed'
+          };
+        }
+      }
+    } catch { /* next */ }
+
+    try {
+      const data = await fetchNoembedJsonp(watchUrl, 8000);
+      if (data && !data.error && (data.title || data.author_name)) {
+        return {
+          isFallback: false,
+          title: data.title || '',
+          author: data.author_name || '',
+          authorUrl: data.author_url || '',
+          thumbnail: data.thumbnail_url || 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg',
+          provider: 'Noembed JSONP'
+        };
+      }
+    } catch { /* next */ }
+
+    try {
+      const endpoint = 'https://noembed.com/embed?url=' + encodeURIComponent(watchUrl);
+      const res = await fetchWithTimeout(endpoint, {}, 8000);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && !data.error && (data.title || data.author_name)) {
+          return {
+            isFallback: false,
+            title: data.title || '',
+            author: data.author_name || '',
+            authorUrl: data.author_url || '',
+            thumbnail: data.thumbnail_url || 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg',
+            provider: 'Noembed'
+          };
+        }
+      }
+    } catch { /* exhausted */ }
+
+    throw new Error('Metadata unavailable');
+  }
+
+  /* ============================================================
+     UI SYNC
+  ============================================================ */
+  function syncVideoUI() {
+    const hasVideo = !!state.videoId;
+    $$('.requires-video').forEach(el => el.classList.toggle('hidden', hasVideo));
+    $$('.video-content').forEach(el => el.classList.toggle('hidden', !hasVideo));
+  }
+
+  function switchView(name) {
+    $$('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === name));
+    $$('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + name));
+    $('.view-container').scrollTop = 0;
+    if (name === 'embed' && state.videoId) updateEmbed();
+    if (name === 'download' && state.videoId) refreshDownloadSummary();
+  }
+
+  /* ============================================================
+     OVERVIEW
+  ============================================================ */
+  function renderOverview(meta) {
+    const data = meta || fallbackMeta();
+    const id = state.videoId;
+    if (!id) return;
+
+    const hero = $('#heroThumb');
+    hero.onerror = function () {
+      hero.onerror = null;
+      hero.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+    };
+    hero.src = 'https://img.youtube.com/vi/' + id + '/maxresdefault.jpg';
+    hero.alt = data.title || 'Video thumbnail';
+
+    $('#metaTitle').textContent = data.title || 'YouTube Video';
+    $('#metaChannel').textContent = data.author || 'Channel unavailable';
+    $('#metaAuthor').textContent = data.author || '—';
+    $('#metaId').textContent = id;
+    $('#metaUrl').textContent = state.videoUrl;
+    $('#metaUrl').title = state.videoUrl;
+    $('#metaProvider').textContent = data.provider || (data.isFallback ? 'Fallback' : 'Live');
+    $('#overviewEmbed').textContent = buildSimpleEmbedHtml(id);
+    $('#heroBadge').textContent = 'HD';
+
+    const source = $('#metaSource');
+    if (data.isFallback) {
+      source.textContent = 'Fallback';
+      source.className = 'pill warn';
+      $('#statMeta').textContent = 'Fallback';
+    } else {
+      source.textContent = 'Live oEmbed';
+      source.className = 'pill ok';
+      $('#statMeta').textContent = 'Live';
+    }
+  }
+
+  /* ============================================================
+     DOWNLOADER  (FIXED)
+  ============================================================ */
+  function getCobaltApiUrl() {
+    const raw = $('#cobaltInstance').value.trim() || DEFAULT_COBALT;
+    return raw.replace(/\/+$/, '');
+  }
+
+  function saveCobaltInstance() {
+    try { localStorage.setItem('yt-toolkit-cobalt', getCobaltApiUrl()); } catch {}
+  }
+
+  function loadCobaltInstance() {
+    try {
+      const saved = localStorage.getItem('yt-toolkit-cobalt');
+      if (saved) $('#cobaltInstance').value = saved;
+    } catch {}
+  }
+
+  function buildDownloadRequest() {
+    if (!state.videoId) return null;
+
+    const mode = state.downloadMode;
+    const quality = $('#videoQuality').value;
+    const codec = $('#videoCodec').value;
+    const audioFmt = $('#audioFormat').value;
+
+    // Payload that works with both older (/api/json) and newer API versions.
+    const payload = {
+      url: state.videoUrl,
+      // newer keys
+      videoQuality: quality,
+      audioFormat: audioFmt,
+      downloadMode: mode === 'audio' ? 'audio' : 'auto',
+      youtubeVideoCodec: codec,
+      filenameStyle: 'pretty',
+      // legacy keys for older instances
+      vQuality: quality,
+      aFormat: audioFmt,
+      vCodec: codec,
+      isAudioOnly: mode === 'audio',
+      filenamePattern: 'pretty'
+    };
+
+    return payload;
+  }
+
+  function refreshDownloadSummary() {
+    if (!state.videoId) return;
+    const data = state.meta || fallbackMeta();
+    $('#dlTitle').textContent = data.title || '—';
+    $('#dlId').textContent = state.videoId;
+    $('#dlChannel').textContent = data.author || '—';
+    const req = buildDownloadRequest();
+    $('#dlRequestPreview').textContent = req ? JSON.stringify(req, null, 2) : '—';
+  }
+
+  function setDownloadStatus(message, type = 'idle') {
+    const el = $('#downloadStatus');
+    el.className = 'download-status' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    if (type === 'loading') {
+      el.innerHTML = '<span class="spinner"></span><span>' + escapeHtml(message) + '</span>';
+    } else {
+      el.textContent = message;
+    }
+  }
+
+  function clearPicker() {
+    $('#downloadPicker').classList.add('hidden');
+    $('#pickerList').innerHTML = '';
+  }
+
+  function renderPicker(items) {
+    const list = $('#pickerList');
+    const wrap = $('#downloadPicker');
+    list.innerHTML = '';
+    if (!items || !items.length) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    items.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'batch-item';
+      const label = item.quality || item.label || item.type || 'Option';
+      const url = item.url || '';
+      el.innerHTML =
+        (item.thumb ? '<img src="' + escAttr(item.thumb) + '" alt="" loading="lazy">' : '') +
+        '<div class="batch-info"><code>' + escapeHtml(label) + '</code><span>' + escapeHtml(url) + '</span></div>' +
+        '<button class="btn small primary" data-picker-url="' + escAttr(url) + '" data-picker-label="' + escAttr(label) + '">Download</button>';
+      list.appendChild(el);
+    });
+    wrap.classList.remove('hidden');
+  }
+
+  async function testCobaltConnection() {
+    const base = getCobaltApiUrl();
+    const btn = $('#testCobalt');
+    btn.disabled = true;
+    btn.textContent = '…';
+    try {
+      // Try /api/serverInfo first, then root /
+      let ok = false;
+      let info = '';
+      try {
+        const r = await fetchWithTimeout(base + '/api/serverInfo', {}, 8000);
+        if (r.ok) {
+          const d = await r.json();
+          info = (d.version ? 'v' + d.version + ' ' : '') + (d.cors != null ? 'CORS:' + d.cors : '');
+          ok = true;
+        }
+      } catch {}
+      if (!ok) {
+        try {
+          const r = await fetchWithTimeout(base + '/', { headers: { Accept: 'application/json' } }, 8000);
+          if (r.ok || r.status === 405) { ok = true; info = 'reachable'; }
+        } catch {}
+      }
+      if (ok) {
+        toast('Cobalt instance is reachable. ' + info, 'success');
+        $('#testCobalt').textContent = '✓';
+      } else {
+        toast('Could not reach this instance. Try another from cobalt.directory.', 'error');
+        $('#testCobalt').textContent = '✗';
+      }
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { btn.textContent = 'Test'; }, 2500);
+    }
+  }
+
+  function buildEndpointCandidates(base) {
+    // Newer cobalt exposes POST at root /; older exposes POST at /api/json.
+    return [base + '/', base + '/api/json'];
+  }
+
+  async function postCobalt(endpoint, payload, useProxy) {
+    const headers = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json'
+    };
+    const body = JSON.stringify(payload);
+    let url = endpoint;
+
+    if (useProxy) {
+      // corsproxy.io forwards method, headers, and body.
+      url = 'https://corsproxy.io/?' + encodeURIComponent(endpoint);
+    }
+
+    const res = await fetchWithTimeout(url, {
+      method: 'POST',
+      headers,
+      body,
+      mode: 'cors'
+    }, 30000);
+
+    let data;
+    try { data = await res.json(); } catch { data = null; }
+
+    if (!res.ok) {
+      const msg = data && (data.text || data.error || data.status)
+        ? (data.text || data.error || data.status)
+        : 'HTTP ' + res.status;
+      const err = new Error(msg);
+      err.httpStatus = res.status;
+      err.data = data;
+      throw err;
+    }
+
+    return data;
+  }
+
+  async function startDownload() {
+    if (!state.videoId) {
+      toast('Analyze a video first.', 'warn');
+      return;
+    }
+
+    const payload = buildDownloadRequest();
+    if (!payload) return;
+
+    const base = getCobaltApiUrl();
+    saveCobaltInstance();
+
+    const btn = $('#startDownload');
+    btn.disabled = true;
+    btn.classList.add('loading');
+    clearPicker();
+    setDownloadStatus('Contacting Cobalt API…', 'loading');
+
+    const useProxy = $('#useCorsProxy').checked;
+    const endpoints = buildEndpointCandidates(base);
+    let lastError = null;
+    let data = null;
+
+    // Try endpoints in order; if direct fails and proxy is not enabled, retry with proxy.
+    for (const ep of endpoints) {
+      try {
+        data = await postCobalt(ep, payload, useProxy);
+        break;
+      } catch (err) {
+        lastError = err;
+        // If direct failed and proxy is available, try proxy once for this endpoint.
+        if (!useProxy && (err.httpStatus === 0 || err.name === 'AbortError' || err.message.includes('Failed to fetch'))) {
+          try {
+            data = await postCobalt(ep, payload, true);
+            break;
+          } catch (err2) { lastError = err2; }
+        }
+      }
+    }
+
+    if (!data) {
+      const hint = lastError && (lastError.httpStatus === 403 || lastError.httpStatus === 401)
+        ? 'The instance requires authentication or blocks this origin. Try another instance or enable the CORS proxy.'
+        : 'Try another Cobalt instance from cobalt.directory, or self-host.';
+      setDownloadStatus('Download failed: ' + (lastError ? lastError.message : 'unknown error') + ' — ' + hint, 'err');
+      toast('Download failed. ' + hint, 'error');
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      return;
+    }
+
+    // Handle all known status types.
+    const status = data.status;
+
+    if (status === 'picker' && Array.isArray(data.picker) && data.picker.length) {
+      setDownloadStatus('Multiple formats available — choose one below.', 'ok');
+      renderPicker(data.picker);
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      return;
+    }
+
+    if (status === 'redirect' || status === 'tunnel' || status === 'stream' || status === 'success' || status === 'local-processing') {
+      const url = data.url || data.audio;
+      if (url) {
+        setDownloadStatus('Download ready. Starting…', 'ok');
+        window.open(url, '_blank', 'noopener');
+        toast('Download opened in a new tab.', 'success');
+      } else {
+        setDownloadStatus('Cobalt returned no URL. Response: ' + JSON.stringify(data).slice(0, 200), 'err');
+        toast('No download URL in response.', 'error');
+      }
+    } else if (status === 'error' || status === 'rate-limit') {
+      const msg = data.text || data.error || status;
+      setDownloadStatus('Cobalt error: ' + msg, 'err');
+      toast('Cobalt error: ' + msg, 'error');
+    } else {
+      // Fallback: maybe an older instance returned just { url } or { audio }.
+      const url = data.url || data.audio;
+      if (url) {
+        setDownloadStatus('Download ready. Starting…', 'ok');
+        window.open(url, '_blank', 'noopener');
+        toast('Download opened in a new tab.', 'success');
+      } else {
+        setDownloadStatus('Unexpected response: ' + JSON.stringify(data).slice(0, 250), 'err');
+        toast('Unexpected Cobalt response.', 'error');
+      }
+    }
+
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+
+  /* ============================================================
+     THUMBNAILS
+  ============================================================ */
+  function renderThumbnails(id) {
+    const grid = $('#thumbGrid');
+    grid.innerHTML = '';
+
+    RESOLUTIONS.forEach(res => {
+      const url = 'https://img.youtube.com/vi/' + id + '/' + res.key + '.jpg';
+      const card = document.createElement('div');
+      card.className = 'card thumb-card';
+      card.innerHTML =
+        '<div class="thumb-img-wrap">' +
+          '<img src="' + url + '" alt="' + escAttr(res.label) + ' thumbnail" loading="lazy">' +
+          '<span class="thumb-status">Checking…</span>' +
+        '</div>' +
+        '<div class="thumb-body">' +
+          '<div class="thumb-title"><span>' + res.label + '</span><span class="dim">' + res.dims + '</span></div>' +
+          '<div class="thumb-actions">' +
+            '<button class="btn small ghost" data-action="copy">Copy URL</button>' +
+            '<button class="btn small primary" data-action="download">Download</button>' +
+          '</div>' +
+        '</div>';
+
+      const img = card.querySelector('img');
+      const status = card.querySelector('.thumb-status');
+      const downloadBtn = card.querySelector('[data-action="download"]');
+
+      function markMissing() {
+        img.classList.add('thumb-missing');
+        status.textContent = 'Not available';
+        status.classList.add('bad');
+        downloadBtn.disabled = true;
+      }
+
+      function handleLoad() {
+        if ((res.key === 'maxresdefault' || res.key === 'sddefault') && img.naturalWidth <= 120) {
+          markMissing();
+          return;
+        }
+        status.textContent = img.naturalWidth + '×' + img.naturalHeight;
+      }
+
+      if (img.complete) handleLoad();
+      else img.addEventListener('load', handleLoad);
+      img.addEventListener('error', markMissing);
+
+      card.querySelector('[data-action="copy"]').addEventListener('click', () => {
+        copyText(url, 'Thumbnail URL copied');
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        downloadImage(url, id + '-' + res.key + '.jpg');
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  /* ============================================================
+     EMBED BUILDER
+  ============================================================ */
+  let embedTimer = null;
+  function scheduleEmbedUpdate() {
+    clearTimeout(embedTimer);
+    embedTimer = setTimeout(updateEmbed, 120);
+  }
+
+  function buildEmbedUrl() {
+    if (!state.videoId) return '';
+    const p = new URLSearchParams();
+
+    if ($('#embedAutoplay').checked) p.set('autoplay', '1');
+    if ($('#embedMute').checked) p.set('mute', '1');
+    if ($('#embedLoop').checked) {
+      p.set('loop', '1');
+      p.set('playlist', state.videoId);
+    }
+    if (!$('#embedControlsOn').checked) p.set('controls', '0');
+    if (!$('#embedRel').checked) p.set('rel', '0');
+    if ($('#embedPlaysinline').checked) p.set('playsinline', '1');
+    if ($('#embedCC').checked) p.set('cc_load_policy', '1');
+
+    const start = parseInt($('#embedStart').value, 10);
+    const end = parseInt($('#embedEnd').value, 10);
+    if (start > 0) p.set('start', String(start));
+    if (end > 0) p.set('end', String(end));
+
+    const qs = p.toString();
+    return 'https://www.youtube.com/embed/' + state.videoId + (qs ? '?' + qs : '');
+  }
+
+  function buildEmbedCode() {
+    const url = buildEmbedUrl();
+    return '<iframe width="560" height="315" src="' + escAttr(url) + '" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  }
+
+  function updateEmbed() {
+    if (!state.videoId) return;
+    const url = buildEmbedUrl();
+    $('#embedCode').textContent = buildEmbedCode();
+    $('#embedUrl').textContent = url;
+    $('#embedPreview').src = url;
+  }
+
+  /* ============================================================
+     TIMESTAMP
+  ============================================================ */
+  function resetTimestamp() {
+    $('#timeInput').value = '';
+    const results = $('#timestampResults');
+    results.classList.add('hidden');
+    results.innerHTML = '';
+  }
+
+  function renderTimestamp() {
+    if (!state.videoId) return;
+    const seconds = parseTime($('#timeInput').value);
+    if (seconds === null || seconds < 0) {
+      toast('Enter a valid time like 90, 1:30, or 0:01:30.', 'error');
+      return;
+    }
+    state.timestamp = seconds;
+
+    const id = state.videoId;
+    const shortUrl = 'https://youtu.be/' + id + '?t=' + seconds;
+    const longUrl = 'https://www.youtube.com/watch?v=' + id + '&t=' + seconds + 's';
+    const hashUrl = 'https://youtu.be/' + id + '#t=' + seconds;
+    const embedUrl = 'https://www.youtube.com/embed/' + id + '?start=' + seconds;
+
+    const results = $('#timestampResults');
+    results.innerHTML =
+      '<div class="link-row"><span class="link-label">Short URL</span><code>' + escapeHtml(shortUrl) + '</code><button class="btn small" data-copy="' + escAttr(shortUrl) + '">Copy</button></div>' +
+      '<div class="link-row"><span class="link-label">Long URL</span><code>' + escapeHtml(longUrl) + '</code><button class="btn small" data-copy="' + escAttr(longUrl) + '">Copy</button></div>' +
+      '<div class="link-row"><span class="link-label">Hash URL</span><code>' + escapeHtml(hashUrl) + '</code><button class="btn small" data-copy="' + escAttr(hashUrl) + '">Copy</button></div>' +
+      '<div class="link-row"><span class="link-label">Embed URL</span><code>' + escapeHtml(embedUrl) + '</code><button class="btn small" data-copy="' + escAttr(embedUrl) + '">Copy</button></div>';
+
+    results.classList.remove('hidden');
+    toast('Timestamp links generated for ' + formatTime(seconds), 'success');
+  }
+
+  /* ============================================================
+     SEO
+  ============================================================ */
+  function prefillSEO(meta) {
+    if (!state.videoId) return;
+    const data = meta || fallbackMeta();
+    const title = data.title || 'YouTube Video';
+    const author = data.author && data.author !== 'Channel unavailable' ? ' by ' + data.author : '';
+
+    $('#seoTitle').value = title;
+    $('#seoDescription').value = 'Watch "' + title + '"' + author + ' on YouTube.';
+    $('#seoUrl').value = state.videoUrl;
+    $('#seoImage').value = 'https://img.youtube.com/vi/' + state.videoId + '/maxresdefault.jpg';
+    updateSEO();
+  }
+
+  function updateSEO() {
+    if (!state.videoId) return;
+
+    const title = $('#seoTitle').value.trim() || 'YouTube Video';
+    const desc = $('#seoDescription').value.trim();
+    const url = $('#seoUrl').value.trim() || state.videoUrl;
+    const image = $('#seoImage').value.trim() || 'https://img.youtube.com/vi/' + state.videoId + '/maxresdefault.jpg';
+    const embedUrl = 'https://www.youtube.com/embed/' + state.videoId;
+
+    const titleCount = $('#seoTitleCount');
+    const descCount = $('#seoDescCount');
+    titleCount.textContent = title.length + '/60';
+    descCount.textContent = desc.length + '/160';
+    titleCount.classList.toggle('over', title.length > 60);
+    descCount.classList.toggle('over', desc.length > 160);
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      name: title,
+      description: desc,
+      thumbnailUrl: [image],
+      embedUrl: embedUrl,
+      url: url
+    };
+    const jsonLdStr = JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c');
+
+    const tags =
+      '<title>' + escapeHtml(title) + '</title>\n' +
+      '<meta name="description" content="' + escAttr(desc) + '">\n' +
+      '<link rel="canonical" href="' + escAttr(url) + '">\n\n' +
+      '<!-- Open Graph -->\n' +
+      '<meta property="og:type" content="video.other">\n' +
+      '<meta property="og:title" content="' + escAttr(title) + '">\n' +
+      '<meta property="og:description" content="' + escAttr(desc) + '">\n' +
+      '<meta property="og:url" content="' + escAttr(url) + '">\n' +
+      '<meta property="og:image" content="' + escAttr(image) + '">\n' +
+      '<meta property="og:image:width" content="1280">\n' +
+      '<meta property="og:image:height" content="720">\n' +
+      '<meta property="og:video:url" content="' + escAttr(embedUrl) + '">\n' +
+      '<meta property="og:video:secure_url" content="' + escAttr(embedUrl) + '">\n' +
+      '<meta property="og:video:type" content="text/html">\n' +
+      '<meta property="og:video:width" content="1280">\n' +
+      '<meta property="og:video:height" content="720">\n\n' +
+      '<!-- Twitter Card -->\n' +
+      '<meta name="twitter:card" content="player">\n' +
+      '<meta name="twitter:title" content="' + escAttr(title) + '">\n' +
+      '<meta name="twitter:description" content="' + escAttr(desc) + '">\n' +
+      '<meta name="twitter:image" content="' + escAttr(image) + '">\n' +
+      '<meta name="twitter:player" content="' + escAttr(embedUrl) + '">\n' +
+      '<meta name="twitter:player:width" content="1280">\n' +
+      '<meta name="twitter:player:height" content="720">\n\n' +
+      '<!-- JSON-LD -->\n' +
+      '<script type="application/ld+json">\n' + jsonLdStr + '\n<\/script>';
+
+    $('#seoTags').textContent = tags;
+  }
+
+  /* ============================================================
+     BATCH
+  ============================================================ */
+  function renderBatch() {
+    const list = $('#batchList');
+    const count = $('#batchCount');
+    count.textContent = String(state.batchIds.length);
+
+    if (!state.batchIds.length) {
+      list.innerHTML = '<p class="muted small">No valid video IDs extracted yet.</p>';
+      return;
+    }
+
+    list.innerHTML = state.batchIds.map(id =>
+      '<div class="batch-item">' +
+        '<img src="https://img.youtube.com/vi/' + id + '/mqdefault.jpg" alt="" loading="lazy">' +
+        '<div class="batch-info"><code>' + id + '</code><span>youtube.com/watch?v=' + id + '</span></div>' +
+        '<button class="btn small" data-copy-id="' + id + '">Copy</button>' +
+        '<button class="btn small primary" data-load-id="' + id + '">Analyze</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  function exportBatchCsv() {
+    if (!state.batchIds.length) {
+      toast('Extract some IDs first.', 'warn');
+      return;
+    }
+    const rows = [['Video ID', 'Watch URL', 'Thumbnail URL']];
+    state.batchIds.forEach(id => {
+      rows.push([
+        id,
+        'https://www.youtube.com/watch?v=' + id,
+        'https://img.youtube.com/vi/' + id + '/maxresdefault.jpg'
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map(row =>
+      row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
+    ).join('\r\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'youtube-batch-ids.csv');
+    toast('CSV exported', 'success');
+  }
+
+  /* ============================================================
+     TRANSCRIPT HELPER
+  ============================================================ */
+  function renderTranscriptLinks() {
+    if (!state.videoId) return;
+    const id = state.videoId;
+    const links = [
+      { label: 'YouTube Transcript Panel', url: 'https://www.youtube.com/watch?v=' + id + '&hl=en', note: 'Open the video, click “Show transcript” in the description.' },
+      { label: 'YouTube Transcript (Noembed helper)', url: 'https://www.youtube.com/watch?v=' + id, note: 'Use YouTube’s own transcript feature.' },
+      { label: 'DownSub', url: 'https://downsub.com/?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), note: 'Third-party transcript/subtitle downloader.' }
+    ];
+    $('#transcriptLinks').innerHTML = links.map(l =>
+      '<div class="link-row">' +
+        '<span class="link-label">' + escapeHtml(l.label) + '</span>' +
+        '<code>' + escapeHtml(l.url) + '</code>' +
+        '<button class="btn small" data-copy="' + escAttr(l.url) + '">Copy</button>' +
+        '<button class="btn small primary" data-open="' + escAttr(l.url) + '">Open</button>' +
+      '</div>' +
+      '<p class="hint" style="margin:-2px 0 10px 92px">' + escapeHtml(l.note) + '</p>'
+    ).join('');
+  }
+
+  function parseTranscriptPaste() {
+    const raw = $('#transcriptPaste').value.trim();
+    if (!raw) {
+      toast('Paste a transcript first.', 'warn');
+      return;
+    }
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const parsed = [];
+    lines.forEach(line => {
+      const m = line.match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.*)$/);
+      if (m) {
+        parsed.push({ time: m[1], text: m[2] });
+      }
+    });
+    if (!parsed.length) {
+      $('#transcriptResult').textContent = 'No timestamped lines found. Expected format: 0:00 text';
+      toast('No timestamped lines detected.', 'warn');
+      return;
+    }
+    $('#transcriptResult').textContent = parsed.map(p => p.time + '  ' + p.text).join('\n');
+    toast(parsed.length + ' timestamped lines parsed.', 'success');
+  }
+
+  /* ============================================================
+     CHAPTER BUILDER
+  ============================================================ */
+  function buildChapters() {
+    const raw = $('#chapterInput').value.trim();
+    if (!raw) {
+      toast('Enter chapter lines first.', 'warn');
+      return;
+    }
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const chapters = [];
+    lines.forEach(line => {
+      const m = line.match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.*)$/);
+      if (m) chapters.push({ time: m[1], title: m[2] });
+    });
+    if (!chapters.length) {
+      toast('No valid chapters found. Use format: 0:00 Title', 'warn');
+      return;
+    }
+    const desc = chapters.map(c => c.time + ' ' + c.title).join('\n');
+    const comment = 'Chapters:\n' + chapters.map(c => c.time + ' ' + c.title).join('\n');
+    $('#chaptersOutput').textContent = desc;
+    $('#chaptersComment').textContent = comment;
+    toast(chapters.length + ' chapters built.', 'success');
+  }
+
+  /* ============================================================
+     HASHTAG GENERATOR
+  ============================================================ */
+  function generateHashtags() {
+    if (!state.videoId) return;
+    const data = state.meta || fallbackMeta();
+    const extra = $('#hashtagExtra').value.trim();
+    const words = (data.title + ' ' + (data.author || '') + ' ' + extra)
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length > 2 && !['the','and','for','with','this','that','from','your','you','are','was','were','has','have','had','not','but','all','can','will','just','now','new','how','what','why','when','where','who','which','into','over','under','about','after','before','between','through','during','without','within','along','across','behind','beyond','plus','except','since','until','upon','among','around','because','been','being','does','doing','done','each','few','more','most','other','some','such','than','then','there','these','they','thing','think','those','though','through','thus','very','want','way','well','were','what','when','where','whether','which','while','with','would','write','year','yes','yet','you','your'].includes(w));
+
+    const base = [...new Set(words)].slice(0, 8);
+    const tags = new Set();
+    base.forEach(w => {
+      tags.add('#' + w);
+      tags.add('#' + w + 'tips');
+      tags.add('#' + w + 'tutorial');
+    });
+    tags.add('#youtube');
+    tags.add('#video');
+    if (data.author && data.author !== 'Channel unavailable') {
+      tags.add('#' + data.author.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    }
+
+    const list = Array.from(tags).slice(0, 30);
+    $('#hashtagsOutput').textContent = list.join(' ');
+    toast(list.length + ' hashtags generated.', 'success');
+  }
+
+  /* ============================================================
+     CHANNEL & PLAYLIST ID
+  ============================================================ */
+  function extractChannelInfo() {
+    const raw = $('#channelInput').value.trim();
+    if (!raw) {
+      toast('Paste a channel or playlist URL first.', 'warn');
+      return;
+    }
+    const results = [];
+    raw.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+      try {
+        const url = new URL(line.startsWith('http') ? line : 'https://' + line);
+        const host = url.hostname.replace(/^www\./, '');
+        if (!host.endsWith('youtube.com') && host !== 'youtu.be') {
+          results.push({ input: line, error: 'Not a YouTube URL' });
+          return;
+        }
+
+        const parts = url.pathname.split('/').filter(Boolean);
+        const info = { input: line };
+
+        if (parts[0] === 'channel' && parts[1]) {
+          info.channelId = parts[1];
+        }
+        if (parts[0] && parts[0].startsWith('@')) {
+          info.handle = parts[0];
+        }
+        if (url.searchParams.get('list')) {
+          info.playlistId = url.searchParams.get('list');
+        }
+        if (url.searchParams.get('v')) {
+          info.videoId = url.searchParams.get('v');
+        }
+        if (parts[0] === 'shorts' && parts[1]) {
+          info.videoId = parts[1];
+        }
+        if (!info.channelId && !info.handle && !info.playlistId && !info.videoId) {
+          info.error = 'No channel, playlist, or video ID found';
+        }
+        results.push(info);
+      } catch {
+        results.push({ input: line, error: 'Invalid URL' });
+      }
+    });
+    $('#channelOutput').textContent = JSON.stringify(results, null, 2);
+  }
+
+  /* ============================================================
+     URL CLEANER
+  ============================================================ */
+  function cleanUrls() {
+    const raw = $('#cleanInput').value.trim();
+    if (!raw) {
+      toast('Paste URLs first.', 'warn');
+      return;
+    }
+    const cleaned = raw.split('\n').map(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return '';
+      try {
+        const url = new URL(trimmed.startsWith('http') ? trimmed : 'https://' + trimmed);
+        const id = extractVideoId(trimmed);
+        if (id) return 'https://www.youtube.com/watch?v=' + id;
+        url.searchParams.delete('t');
+        url.searchParams.delete('feature');
+        url.searchParams.delete('si');
+        url.searchParams.delete('pp');
+        return url.toString();
+      } catch {
+        return trimmed;
+      }
+    }).filter(Boolean);
+    $('#cleanOutput').textContent = cleaned.join('\n');
+    toast('URLs cleaned.', 'success');
+  }
+
+  /* ============================================================
+     ID CONVERTER
+  ============================================================ */
+  function convertId() {
+    const raw = $('#convertInput').value.trim();
+    if (!raw) {
+      toast('Enter a URL or ID.', 'warn');
+      return;
+    }
+    const id = extractVideoId(raw);
+    if (!id) {
+      toast('Could not find a valid video ID.', 'error');
+      return;
+    }
+    const formats = [
+      'Video ID: ' + id,
+      'Watch: https://www.youtube.com/watch?v=' + id,
+      'Short: https://youtu.be/' + id,
+      'Shorts: https://www.youtube.com/shorts/' + id,
+      'Embed: https://www.youtube.com/embed/' + id,
+      'Live: https://www.youtube.com/live/' + id,
+      'Thumbnail: https://img.youtube.com/vi/' + id + '/maxresdefault.jpg'
+    ];
+    $('#convertOutput').textContent = formats.join('\n');
+    toast('Converted to all common formats.', 'success');
+  }
+
+  /* ============================================================
+     THUMBNAIL A/B TESTER
+  ============================================================ */
+  function loadThumbTest() {
+    const raw = $('#thumbTestInput').value.trim();
+    if (!raw) {
+      toast('Enter at least two URLs or IDs.', 'warn');
+      return;
+    }
+    const ids = [...new Set(raw.split('\n').map(l => extractVideoId(l.trim())).filter(Boolean))];
+    if (ids.length < 2) {
+      toast('Need at least two valid video IDs.', 'warn');
+      return;
+    }
+    const grid = $('#thumbTestGrid');
+    grid.innerHTML = ids.slice(0, 3).map(id =>
+      '<div class="card thumb-card">' +
+        '<div class="thumb-img-wrap">' +
+          '<img src="https://img.youtube.com/vi/' + id + '/maxresdefault.jpg" alt="" loading="lazy" onerror="this.src=\'https://img.youtube.com/vi/' + id + '/hqdefault.jpg\'">' +
+        '</div>' +
+        '<div class="thumb-body">' +
+          '<div class="thumb-title"><span>' + id + '</span></div>' +
+          '<button class="btn small ghost" data-open-thumb="' + id + '">Open Video</button>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+    toast(ids.length + ' thumbnails loaded.', 'success');
+  }
+
+  /* ============================================================
+     FULL METADATA JSON
+  ============================================================ */
+  function renderFullMeta() {
+    if (!state.videoId) return;
+    const data = state.meta || fallbackMeta();
+    const id = state.videoId;
+    const payload = {
+      videoId: id,
+      url: state.videoUrl,
+      title: data.title || null,
+      author: data.author || null,
+      authorUrl: data.authorUrl || null,
+      provider: data.provider || (data.isFallback ? 'fallback' : 'unknown'),
+      isFallback: !!data.isFallback,
+      thumbnails: RESOLUTIONS.map(r => ({
+        size: r.label,
+        dimensions: r.dims,
+        url: 'https://img.youtube.com/vi/' + id + '/' + r.key + '.jpg'
+      })),
+      embed: {
+        iframe: buildSimpleEmbedHtml(id),
+        url: 'https://www.youtube.com/embed/' + id
+      },
+      timestamp: state.timestamp,
+      generatedAt: new Date().toISOString()
+    };
+    $('#fullMetaOutput').textContent = JSON.stringify(payload, null, 2);
+  }
+
+  /* ============================================================
+     PLAYLIST EMBED
+  ============================================================ */
+  function buildPlaylistEmbed() {
+    const raw = $('#playlistIdInput').value.trim();
+    if (!raw) {
+      toast('Enter a playlist ID.', 'warn');
+      return;
+    }
+    const playlistId = raw.replace(/^.*list=/, '').trim();
+    if (!/^[a-zA-Z0-9_-]{10,}$/.test(playlistId)) {
+      toast('That does not look like a playlist ID.', 'warn');
+      return;
+    }
+    const url = 'https://www.youtube.com/embed/videoseries?list=' + encodeURIComponent(playlistId);
+    const code = '<iframe width="560" height="315" src="' + escAttr(url) + '" title="YouTube playlist player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    $('#playlistEmbedOutput').textContent = code;
+    toast('Playlist embed built.', 'success');
+  }
+
+  /* ============================================================
+     BULK THUMBNAIL URLS
+  ============================================================ */
+  function generateBulkThumbs() {
+    const raw = $('#bulkThumbInput').value.trim();
+    if (!raw) {
+      toast('Enter video IDs first.', 'warn');
+      return;
+    }
+    const ids = [...new Set(raw.split('\n').map(l => extractVideoId(l.trim())).filter(Boolean))];
+    if (!ids.length) {
+      toast('No valid video IDs found.', 'warn');
+      return;
+    }
+    const lines = [];
+    ids.forEach(id => {
+      lines.push('# ' + id);
+      RESOLUTIONS.forEach(r => {
+        lines.push('https://img.youtube.com/vi/' + id + '/' + r.key + '.jpg');
+      });
+      lines.push('');
+    });
+    $('#bulkThumbOutput').textContent = lines.join('\n').trim();
+    toast(ids.length + ' videos × 5 sizes generated.', 'success');
+  }
+
+  /* ============================================================
+     ANALYZE FLOW
+  ============================================================ */
+  async function analyze(input) {
+    const id = extractVideoId(input);
+    if (!id) {
+      setStatus('Invalid URL or ID', 'error');
+      toast('Could not find a valid YouTube video ID in that input.', 'error');
+      $('#videoUrl').focus();
+      return;
+    }
+
+    state.videoId = id;
+    state.videoUrl = 'https://www.youtube.com/watch?v=' + id;
+    state.meta = null;
+    state.timestamp = null;
+    $('#videoUrl').value = String(input).trim();
+
+    syncVideoUI();
+    const fallback = fallbackMeta();
+    renderOverview(fallback);
+    renderThumbnails(id);
+    updateEmbed();
+    resetTimestamp();
+    prefillSEO(fallback);
+    refreshDownloadSummary();
+    switchView('overview');
+
+    setLoading(true);
+    setStatus('Fetching metadata…', 'loading');
+
+    try {
+      const meta = await fetchMetadata(id);
+      state.meta = meta;
+      renderOverview(meta);
+      prefillSEO(meta);
+      refreshDownloadSummary();
+      setStatus('Metadata loaded', 'success');
+    } catch {
+      state.meta = fallback;
+      renderOverview(fallback);
+      prefillSEO(fallback);
+      refreshDownloadSummary();
+      setStatus('Loaded without metadata', 'error');
+      toast('Live metadata was unavailable. Thumbnails, download, embed, timestamp, and SEO tools still work.', 'warn');
+    } finally {
+      setLoading(false);
+      addToHistory(id, state.meta?.title || fallback.title);
+    }
+  }
+
+  /* ============================================================
+     EVENT BINDINGS
+  ============================================================ */
+  function bindEvents() {
+    // Analyze
+    $('#loadBtn').addEventListener('click', () => analyze($('#videoUrl').value));
+    $('#videoUrl').addEventListener('keydown', e => {
+      if (e.key === 'Enter') analyze(e.target.value);
+    });
+
+    // Paste
+    $('#pasteBtn').addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text) return toast('Clipboard is empty', 'warn');
+        $('#videoUrl').value = text.trim();
+        analyze(text);
+      } catch {
+        toast('Clipboard access was blocked. Paste manually with Ctrl+V.', 'error');
+      }
+    });
+
+    // Navigation
+    $$('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // Empty-state actions
+    $('#sampleBtn').addEventListener('click', () => analyze('dQw4w9WgXcQ'));
+    $('#focusInputBtn').addEventListener('click', () => {
+      $('#videoUrl').focus();
+      $('#videoUrl').select();
+    });
+
+    // Overview actions
+    $('#copyVideoId').addEventListener('click', () => {
+      if (state.videoId) copyText(state.videoId, 'Video ID copied');
+    });
+    $('#copyWatchUrl').addEventListener('click', () => {
+      if (state.videoUrl) copyText(state.videoUrl, 'Watch URL copied');
+    });
+    $('#copyOverviewEmbed').addEventListener('click', () => {
+      if (state.videoId) copyText(buildSimpleEmbedHtml(state.videoId), 'Embed HTML copied');
+    });
+    $('#openYouTube').addEventListener('click', () => {
+      if (state.videoUrl) window.open(state.videoUrl, '_blank', 'noopener');
+    });
+    $('#downloadHeroThumb').addEventListener('click', () => {
+      if (state.videoId) {
+        downloadImage(
+          'https://img.youtube.com/vi/' + state.videoId + '/maxresdefault.jpg',
+          state.videoId + '-maxresdefault.jpg'
+        );
+      }
+    });
+    $('#goDownload').addEventListener('click', () => switchView('download'));
+
+    // Downloader
+    $$('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.downloadMode = tab.dataset.mode;
+        $$('.mode-tab').forEach(t => t.classList.toggle('active', t === tab));
+        $$('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'mode-' + state.downloadMode));
+        clearPicker();
+        refreshDownloadSummary();
+        setDownloadStatus('Options updated. Click “Prepare Download” to continue.');
+      });
+    });
+    ['videoQuality', 'videoCodec', 'audioFormat'].forEach(id => {
+      $('#' + id).addEventListener('change', refreshDownloadSummary);
+    });
+    $('#cobaltInstance').addEventListener('change', () => { saveCobaltInstance(); refreshDownloadSummary(); });
+    $('#testCobalt').addEventListener('click', testCobaltConnection);
+    $('#startDownload').addEventListener('click', startDownload);
+    $('#copyDlRequest').addEventListener('click', () => {
+      const req = buildDownloadRequest();
+      if (req) copyText(JSON.stringify(req, null, 2), 'Download request copied');
+    });
+    $('#pickerList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-picker-url]');
+      if (btn) {
+        window.open(btn.dataset.pickerUrl, '_blank', 'noopener');
+        toast('Downloading: ' + btn.dataset.pickerLabel, 'success');
+      }
+    });
+
+    // Embed builder
+    $('#embedControls').addEventListener('input', scheduleEmbedUpdate);
+    $('#embedControls').addEventListener('change', scheduleEmbedUpdate);
+    $('#copyEmbedCode').addEventListener('click', () => copyText($('#embedCode').textContent, 'Embed code copied'));
+    $('#copyEmbedUrl').addEventListener('click', () => copyText($('#embedUrl').textContent, 'Embed URL copied'));
+
+    // Timestamp
+    $('#generateTimestamp').addEventListener('click', renderTimestamp);
+    $('#timeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') renderTimestamp();
+    });
+    $('#quickTimes').addEventListener('click', e => {
+      const btn = e.target.closest('[data-time]');
+      if (!btn) return;
+      $('#timeInput').value = formatTime(parseInt(btn.dataset.time, 10));
+      renderTimestamp();
+    });
+    $('#timestampResults').addEventListener('click', e => {
+      const btn = e.target.closest('[data-copy]');
+      if (btn) copyText(btn.dataset.copy, 'Link copied');
+    });
+
+    // SEO
+    ['seoTitle', 'seoDescription', 'seoUrl', 'seoImage'].forEach(id => {
+      $('#' + id).addEventListener('input', updateSEO);
+    });
+    $('#copySeoTags').addEventListener('click', () => {
+      copyText($('#seoTags').textContent, 'SEO tags copied');
+    });
+
+    // Batch
+    $('#parseBatch').addEventListener('click', () => {
+      const tokens = $('#batchInput').value.split(/\s+/).filter(Boolean);
+      state.batchIds = [...new Set(tokens.map(extractVideoId).filter(Boolean))];
+      renderBatch();
+      if (state.batchIds.length) {
+        toast(state.batchIds.length + ' unique video ID' + (state.batchIds.length > 1 ? 's' : '') + ' extracted', 'success');
+      } else {
+        toast('No valid YouTube IDs found in that input.', 'warn');
+      }
+    });
+    $('#clearBatch').addEventListener('click', () => {
+      $('#batchInput').value = '';
+      state.batchIds = [];
+      renderBatch();
+    });
+    $('#exportCsv').addEventListener('click', exportBatchCsv);
+    $('#copyAllBatch').addEventListener('click', () => {
+      if (!state.batchIds.length) return toast('No IDs to copy.', 'warn');
+      copyText(state.batchIds.join('\n'), 'All IDs copied');
+    });
+    $('#batchList').addEventListener('click', e => {
+      const copyBtn = e.target.closest('[data-copy-id]');
+      if (copyBtn) { copyText(copyBtn.dataset.copyId, 'Video ID copied'); return; }
+      const loadBtn = e.target.closest('[data-load-id]');
+      if (loadBtn) analyze(loadBtn.dataset.loadId);
+    });
+
+    // Transcript helper
+    $('#transcriptLinks').addEventListener('click', e => {
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) copyText(copyBtn.dataset.copy, 'Link copied');
+      const openBtn = e.target.closest('[data-open]');
+      if (openBtn) window.open(openBtn.dataset.open, '_blank', 'noopener');
+    });
+    $('#parseTranscriptBtn').addEventListener('click', parseTranscriptPaste);
+    $('#copyTranscriptResult').addEventListener('click', () => copyText($('#transcriptResult').textContent, 'Transcript result copied'));
+
+    // Chapter builder
+    $('#buildChapters').addEventListener('click', buildChapters);
+    $('#clearChapters').addEventListener('click', () => {
+      $('#chapterInput').value = '';
+      $('#chaptersOutput').textContent = '—';
+      $('#chaptersComment').textContent = '—';
+    });
+    $('#copyChapters').addEventListener('click', () => copyText($('#chaptersOutput').textContent, 'Chapters copied'));
+    $('#copyChaptersComment').addEventListener('click', () => copyText($('#chaptersComment').textContent, 'Pinned comment copied'));
+
+    // Hashtag generator
+    $('#generateHashtags').addEventListener('click', generateHashtags);
+    $('#copyHashtags').addEventListener('click', () => copyText($('#hashtagsOutput').textContent, 'Hashtags copied'));
+
+    // Channel & playlist
+    $('#extractChannel').addEventListener('click', extractChannelInfo);
+    $('#clearChannel').addEventListener('click', () => {
+      $('#channelInput').value = '';
+      $('#channelOutput').textContent = '—';
+    });
+    $('#copyChannelInfo').addEventListener('click', () => copyText($('#channelOutput').textContent, 'Channel info copied'));
+
+    // URL cleaner
+    $('#cleanUrls').addEventListener('click', cleanUrls);
+    $('#clearClean').addEventListener('click', () => {
+      $('#cleanInput').value = '';
+      $('#cleanOutput').textContent = '—';
+    });
+    $('#copyClean').addEventListener('click', () => copyText($('#cleanOutput').textContent, 'Cleaned URLs copied'));
+
+    // ID converter
+    $('#convertId').addEventListener('click', convertId);
+    $('#clearConvert').addEventListener('click', () => {
+      $('#convertInput').value = '';
+      $('#convertOutput').textContent = '—';
+    });
+    $('#copyConverted').addEventListener('click', () => copyText($('#convertOutput').textContent, 'Converted formats copied'));
+
+    // Thumbnail A/B tester
+    $('#loadThumbTest').addEventListener('click', loadThumbTest);
+    $('#clearThumbTest').addEventListener('click', () => {
+      $('#thumbTestInput').value = '';
+      $('#thumbTestGrid').innerHTML = '';
+    });
+    $('#thumbTestGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-thumb]');
+      if (btn) window.open('https://www.youtube.com/watch?v=' + btn.dataset.openThumb, '_blank', 'noopener');
+    });
+
+    // Full metadata JSON
+    $('#copyFullMeta').addEventListener('click', () => copyText($('#fullMetaOutput').textContent, 'Full metadata copied'));
+
+    // Playlist embed
+    $('#buildPlaylistEmbed').addEventListener('click', buildPlaylistEmbed);
+    $('#clearPlaylistEmbed').addEventListener('click', () => {
+      $('#playlistIdInput').value = '';
+      $('#playlistEmbedOutput').textContent = '—';
+    });
+    $('#copyPlaylistEmbed').addEventListener('click', () => copyText($('#playlistEmbedOutput').textContent, 'Playlist embed copied'));
+
+    // Bulk thumbnails
+    $('#generateBulkThumbs').addEventListener('click', generateBulkThumbs);
+    $('#clearBulkThumbs').addEventListener('click', () => {
+      $('#bulkThumbInput').value = '';
+      $('#bulkThumbOutput').textContent = '—';
+    });
+    $('#copyBulkThumbs').addEventListener('click', () => copyText($('#bulkThumbOutput').textContent, 'Bulk thumbnail URLs copied'));
+
+    // History
+    $('#clearHistory').addEventListener('click', () => {
+      state.history = [];
+      saveHistory();
+      renderHistory();
+      toast('History cleared', 'info');
+    });
+    $('#recentList').addEventListener('click', e => {
+      const item = e.target.closest('[data-id]');
+      if (item) analyze(item.dataset.id);
+    });
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        $('#videoUrl').focus();
+        $('#videoUrl').select();
+      }
+    });
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  function init() {
+    state.history = loadHistory();
+    renderHistory();
+    loadCobaltInstance();
+    bindEvents();
+    syncVideoUI();
+
+    const params = new URLSearchParams(location.search);
+    const deepId = params.get('v') || location.hash.replace(/^#/, '');
+    if (deepId && extractVideoId(deepId)) {
+      $('#videoUrl').value = deepId;
+      analyze(deepId);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
